@@ -1,0 +1,47 @@
+
+from models import Expense
+from storage import load_expenses, save_expenses
+
+FILENAME = "expenses.json"
+
+
+def main():
+    
+    expenses = [Expense(d["title"], d["amount"]) for d in load_expenses(FILENAME)]
+
+    while True:
+        print("\n=== Expense Tracker ===")
+        print("[1] Add expense")
+        print("[2] Show & Total")
+        print("[3] Save & Exit")
+        choice = input("Choose: ").strip()
+
+        if choice == "1":
+            try:
+                title = input("Title: ").strip()
+                amount = float(input("Amount (EGP): "))
+                expenses.append(Expense(title, amount))
+                print("Added!")
+            except ValueError as e:
+                print(f"Invalid input: {e}")
+
+        elif choice == "2":
+            if not expenses:
+                print("No expenses yet.")
+            else:
+                for i, exp in enumerate(expenses, 1):
+                    print(f"{i}. {exp}")
+                total = sum(e.amount for e in expenses)
+                print(f"Total: {total} EGP")
+
+        elif choice == "3":
+            save_expenses([e.to_dict() for e in expenses], FILENAME)
+            print("Saved. Goodbye!")
+            break
+
+        else:
+            print("Please choose 1, 2, or 3.")
+
+
+if __name__ == "__main__":
+    main()
